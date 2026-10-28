@@ -51,4 +51,4 @@ valer ao reiniciar). Em produção a variável é obrigatória.
 1. Web Service a partir do `Dockerfile`, região **Virginia (US East)** (a mesma do Supabase).
 2. Variáveis de `.env.example` (no mínimo `DATABASE_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_PRIVATE_KEY`,
    `INTERNAL_KEY`, `ADMIN_PASSWORD`).
-3. Health check em `/actuator/health`. O Flyway cria o schema `auth` na primeira inicialização.
+3. Health check em `/actuator/health`. Defina `DB_SCHEMA=usuarios`: no Supabase o schema `auth` já existe (é o do Supabase Auth) e o Flyway recusa migrar nele. O Flyway cria o schema na primeira inicialização.
