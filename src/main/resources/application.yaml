@@ -1,0 +1,65 @@
+spring:
+  application:
+    name: orangesentinel-auth
+  profiles:
+    default: dev
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5433/orangesentinel}
+    username: ${DB_USER:orangesentinel}
+    password: ${DB_PASSWORD:orangesentinel}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:3}
+      # Cada serviço usa um schema próprio no mesmo PostgreSQL
+      schema: ${DB_SCHEMA:auth}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: ${DB_SCHEMA:auth}
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    schemas: ${DB_SCHEMA:auth}
+    default-schema: ${DB_SCHEMA:auth}
+
+server:
+  port: ${PORT:8081}
+  error:
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  jwt:
+    # PEM PKCS#8 de uma chave RSA. Em dev, se vazia, gera um par efêmero a cada start.
+    private-key: ${JWT_PRIVATE_KEY:}
+    issuer: ${JWT_ISSUER:orangesentinel-auth}
+    expiracao: ${JWT_EXPIRACAO:PT8H}
+  admin:
+    email: ${ADMIN_EMAIL:admin@orangesentinel.dev}
+    # Se vazio, nenhum admin inicial é criado.
+    senha: ${ADMIN_PASSWORD:}
+  cors:
+    origens: ${CORS_ORIGINS:}
+  internal:
+    # Chave compartilhada nas chamadas entre serviços (header X-Internal-Key). Vazia = API interna fechada.
+    chave: ${INTERNAL_KEY:}
+  banco:
+    # URL base do serviço banco, usada para abrir a conta corrente no cadastro
+    url: ${BANCO_URL:}

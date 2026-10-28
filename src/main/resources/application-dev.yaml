@@ -1,0 +1,13 @@
+app:
+  admin:
+    senha: ${ADMIN_PASSWORD:admin123}
+  cors:
+    origens: ${CORS_ORIGINS:http://localhost:5173}
+  internal:
+    chave: ${INTERNAL_KEY:dev-internal-key}
+  banco:
+    url: ${BANCO_URL:http://localhost:8080}
+
+logging:
+  level:
+    com.api.orangesentinel: DEBUG
