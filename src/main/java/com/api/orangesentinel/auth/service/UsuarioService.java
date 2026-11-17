@@ -70,8 +70,17 @@ public class UsuarioService {
 		return role == null ? repository.findAll(pageable) : repository.findByRole(role, pageable);
 	}
 
+	/**
+	 * Altera perfil e/ou situação de um usuário. O admin não pode desativar a própria conta nem tirar dela o perfil
+	 * ADMIN: ficaria sem acesso ao painel.
+	 */
 	@Transactional
-	public Usuario alterar(Long id, AlterarUsuarioRequest req) {
+	public Usuario alterar(Long id, AlterarUsuarioRequest req, Long autorId) {
+		boolean removeProprioAcesso = (req.ativo() != null && !req.ativo())
+				|| (req.role() != null && req.role() != Role.ADMIN);
+		if (id.equals(autorId) && removeProprioAcesso) {
+			throw new ConflitoException("Você não pode desativar nem remover o perfil de administrador da sua própria conta");
+		}
 		Usuario usuario = buscar(id);
 		if (req.role() != null) {
 			usuario.setRole(req.role());
