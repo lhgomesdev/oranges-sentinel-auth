@@ -4,6 +4,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,6 +24,7 @@ import com.api.orangesentinel.auth.dto.UsuarioDtos.AlterarUsuarioRequest;
 import com.api.orangesentinel.auth.dto.UsuarioDtos.CriarUsuarioRequest;
 import com.api.orangesentinel.auth.dto.UsuarioDtos.UsuarioResponse;
 import com.api.orangesentinel.auth.model.Role;
+import com.api.orangesentinel.auth.security.UsuarioLogado;
 import com.api.orangesentinel.auth.service.UsuarioService;
 
 @RestController
@@ -55,8 +58,9 @@ public class AdminUsuarioController {
 	}
 
 	@PatchMapping("/{id}")
-	public UsuarioResponse alterar(@PathVariable Long id, @RequestBody AlterarUsuarioRequest req) {
-		return UsuarioResponse.of(service.alterar(id, req));
+	public UsuarioResponse alterar(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+			@RequestBody AlterarUsuarioRequest req) {
+		return UsuarioResponse.of(service.alterar(id, req, UsuarioLogado.id(jwt)));
 	}
 
 }

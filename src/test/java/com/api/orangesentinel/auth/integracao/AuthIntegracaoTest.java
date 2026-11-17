@@ -2,6 +2,7 @@ package com.api.orangesentinel.auth.integracao;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -104,6 +105,38 @@ class AuthIntegracaoTest {
 			.andExpect(status().isCreated());
 		mvc.perform(autenticado(get("/api/admin/usuarios"), login(email, "senha123"))).andExpect(status().isForbidden());
 		mvc.perform(get("/api/admin/usuarios")).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void adminGerenciaUsuariosMasNaoTiraOProprioAcesso() throws Exception {
+		String admin = login(ADMIN_EMAIL, "admin123");
+		String email = "analista." + ThreadLocalRandom.current().nextInt(1_000_000) + "@teste.dev";
+		String criado = mvc.perform(autenticado(post("/api/admin/usuarios"), admin).contentType(MediaType.APPLICATION_JSON)
+			.content("""
+					{"nome":"Ana Analista","cpf":"%s","email":"%s","senha":"senha123","role":"ANALISTA"}"""
+				.formatted(cpfAleatorio(), email)))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.role").value("ANALISTA"))
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		Number analistaId = JsonPath.read(criado, "$.id");
+
+		// Desativar outro usuário funciona; ele deixa de conseguir entrar
+		mvc.perform(autenticado(patch("/api/admin/usuarios/{id}", analistaId), admin).contentType(MediaType.APPLICATION_JSON)
+			.content("""
+					{"ativo": false}""")).andExpect(status().isOk()).andExpect(jsonPath("$.ativo").value(false));
+		mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+			.content("""
+					{"email":"%s","senha":"senha123"}""".formatted(email))).andExpect(status().isUnauthorized());
+
+		// O admin não pode se desativar nem se rebaixar
+		Number adminId = JsonPath.read(mvc.perform(autenticado(get("/api/usuarios/me"), admin))
+			.andReturn().getResponse().getContentAsString(), "$.id");
+		for (String corpo : new String[] { "{\"ativo\": false}", "{\"role\": \"ANALISTA\"}" }) {
+			mvc.perform(autenticado(patch("/api/admin/usuarios/{id}", adminId), admin)
+				.contentType(MediaType.APPLICATION_JSON).content(corpo)).andExpect(status().isConflict());
+		}
 	}
 
 	@Test

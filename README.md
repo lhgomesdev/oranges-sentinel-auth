@@ -38,7 +38,7 @@ a conta corrente. Se o banco estiver fora do ar o cadastro não falha: a conta p
 ## Rodando localmente
 
 ```bash
-docker compose up -d     # Postgres em localhost:5433
+# PostgreSQL compartilhado: suba com `docker compose up -d` no repositório do banco (localhost:5432)
 ./mvnw spring-boot:run   # perfil dev, Swagger em :8081/swagger-ui.html
 ./mvnw test              # integração pula sozinha sem Docker
 ```
